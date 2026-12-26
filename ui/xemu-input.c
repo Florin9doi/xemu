@@ -254,6 +254,8 @@ static const char *get_bound_driver(int port)
         return DRIVER_DUKE;
     if (strcmp(driver, DRIVER_S) == 0)
         return DRIVER_S;
+    if (strcmp(driver, DRIVER_GAMETRAK) == 0)
+        return DRIVER_GAMETRAK;
 
     return DRIVER_DUKE;
 }
@@ -907,6 +909,11 @@ void xemu_input_unbind_xmu(int player_index, int expansion_slot_index)
 
 void xemu_input_rebind_xmu(int port)
 {
+    // The Gametrak has no expansion slots
+    if (strcmp(bound_drivers[port], DRIVER_GAMETRAK) == 0) {
+        return;
+    }
+
     // Try to bind peripherals back to controller
     for (int i = 0; i < 2; i++) {
         enum peripheral_type peripheral_type =

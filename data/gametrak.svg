@@ -1,0 +1,58 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+ <title>Gametrak (top view)</title>
+
+ <!--
+  Rendered to gametrak_mask.png. Red is the primary color, black the secondary
+  color, and blue is a cutout for a button.
+ -->
+ <g fill="#000000" stroke="#ff0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- Console cable -->
+  <path d="M238,20 V2" stroke-width="4"/>
+
+  <!-- Center section -->
+  <path d="M184,30 Q238,10 292,30 V241 Q238,261 184,241 Z"/>
+  <path d="M184,77 Q238,47 292,77 M184,189 Q238,223 292,189" fill="none" stroke-width="1.5"/>
+  <path d="M190,29.8 V72.6 M190,193.8 V241.2 M198,27.4 V69.1 M198,197.8 V243.6 M206,25.4 V66.2 M206,201.1 V245.6 M214,23.9 V63.9 M214,203.7 V247.1 M222,22.9 V62.3 M222,205.5 V248.1 M230,22.2 V61.3 M230,206.6 V248.8 M238,22.0 V61.0 M238,207.0 V249.0 M246,22.2 V61.3 M246,206.6 V248.8 M254,22.9 V62.3 M254,205.5 V248.1 M262,23.9 V63.9 M262,203.7 V247.1 M270,25.4 V66.2 M270,201.1 V245.6 M278,27.4 V69.1 M278,197.8 V243.6 M286,29.8 V72.6 M286,193.8 V241.2" fill="none" stroke-width="1"/>
+  <circle cx="238" cy="136" r="33"/>
+  <circle cx="238" cy="136" r="21"/>
+  <path d="M238,125 V147 M228.5,130.5 L247.5,141.5 M228.5,141.5 L247.5,130.5" fill="none" stroke-width="3"/>
+
+  <!-- Left string module -->
+  <g>
+   <path d="M120,22 H178 Q184,22 184,28 V244 Q184,250 178,250 H122 Q117,250 116,243 L114,180 Q111,160 111,136 Q111,112 114,92 L115,28 Q115,22 120,22 Z"/>
+   <path d="M115,32 H184 M116,240 H184" fill="none" stroke-width="1"/>
+   <ellipse cx="150" cy="136" rx="25" ry="78" stroke-width="1.5"/>
+   <path d="M150,24 V248" fill="none" stroke-width="3"/>
+  </g>
+
+  <!-- Right string module -->
+  <g transform="matrix(-1,0,0,1,476,0)">
+   <path d="M120,22 H178 Q184,22 184,28 V244 Q184,250 178,250 H122 Q117,250 116,243 L114,180 Q111,160 111,136 Q111,112 114,92 L115,28 Q115,22 120,22 Z"/>
+   <path d="M115,32 H184 M116,240 H184" fill="none" stroke-width="1"/>
+   <ellipse cx="150" cy="136" rx="25" ry="78" stroke-width="1.5"/>
+   <path d="M150,24 V248" fill="none" stroke-width="3"/>
+  </g>
+
+  <!-- String movement range -->
+  <circle cx="150" cy="136" r="50" fill="none"/>
+  <circle cx="326" cy="136" r="50" fill="none"/>
+
+  <!-- String length meters -->
+  <rect x="20" y="22" width="26" height="250" rx="5"/>
+  <rect x="430" y="22" width="26" height="250" rx="5"/>
+  <path d="M29,286 V302 H38" fill="none" stroke-width="3"/>
+  <path d="M438,302 V286 H444 A4.5,4.5 0 0 1 444,295 H438 M443,295 L448,302" fill="none" stroke-width="3"/>
+
+  <!-- Foot pedal -->
+  <path d="M203,266 Q211,262 215,266 Q222,286 238,286 Q254,286 261,266 Q265,262 273,266 Q290,282 290,312 Q290,346 266,370 Q252,384 238,384 Q224,384 210,370 Q186,346 186,312 Q186,282 203,266 Z"/>
+  <path d="M203,267 V362 M273,267 V362" fill="none"/>
+  <circle cx="238" cy="316" r="26"/>
+  <circle cx="238" cy="316" r="19" fill="#0000ff"/>
+
+  <!-- String head -->
+  <circle cx="24" cy="440" r="17"/>
+  <circle cx="24" cy="440" r="14"/>
+  <circle cx="24" cy="440" r="9" fill="#ff0000"/>
+ </g>
+</svg>

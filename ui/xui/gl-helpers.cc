@@ -21,6 +21,7 @@
 #include "common.hh"
 #include "data/controller_mask.png.h"
 #include "data/controller_mask_s.png.h"
+#include "data/gametrak_mask.png.h"
 #include "data/logo_sdf.png.h"
 #include "data/xemu_64x64.png.h"
 #include "data/xmu_mask.png.h"
@@ -34,7 +35,7 @@
 #include "ui/shader/xemu-logo-frag.h"
 
 Fbo *controller_fbo, *xmu_fbo, *logo_fbo;
-GLuint g_controller_duke_tex, g_controller_s_tex, g_logo_tex, g_icon_tex, g_xmu_tex;
+GLuint g_controller_duke_tex, g_controller_s_tex, g_gametrak_tex, g_logo_tex, g_icon_tex, g_xmu_tex;
 
 enum class ShaderType {
     Blit,
@@ -444,6 +445,8 @@ void InitCustomRendering(void)
         LoadTextureFromMemory(controller_mask_data, controller_mask_size);
     g_controller_s_tex =
         LoadTextureFromMemory(controller_mask_s_data, controller_mask_s_size);
+    g_gametrak_tex =
+        LoadTextureFromMemory(gametrak_mask_data, gametrak_mask_size);
     g_decal_shader = NewDecalShader(ShaderType::Mask);
     controller_fbo = new Fbo(512, 512);
 
@@ -793,6 +796,78 @@ static void RenderControllerS(float frame_x, float frame_y, uint32_t primary_col
     glUseProgram(0);
 }
 
+static void RenderGametrak(float frame_x, float frame_y, uint32_t primary_color,
+                           uint32_t secondary_color, ControllerState *state)
+{
+    // Locations within the texture
+    const struct rect tex_base = { 0, 122, 477, 390 };
+    const struct rect tex_string_head = { 4, 52, 40, 40 };
+
+    // Locations relative to the origin of the base
+    const struct rect pedal = { 216, 52, 44, 44 };
+    const float string_travel = 32;
+    const struct {
+        struct rect center, meter;
+        int axis_x, axis_y, axis_z;
+    } strings[2] = {
+        { { 150, 254, 0, 0 },
+          { 24, 122, 18, 242 },
+          CONTROLLER_AXIS_LSTICK_X,
+          CONTROLLER_AXIS_LSTICK_Y,
+          CONTROLLER_AXIS_LTRIG },
+        { { 326, 254, 0, 0 },
+          { 434, 122, 18, 242 },
+          CONTROLLER_AXIS_RSTICK_X,
+          CONTROLLER_AXIS_RSTICK_Y,
+          CONTROLLER_AXIS_RTRIG },
+    };
+
+    glUseProgram(g_decal_shader->prog);
+    glBindVertexArray(g_decal_shader->vao);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, g_gametrak_tex);
+
+    glBlendEquation(GL_FUNC_ADD);
+    glBlendFunc(GL_ONE, GL_ZERO);
+
+    RenderDecal(g_decal_shader, frame_x, frame_y, tex_base.w, tex_base.h,
+                tex_base.x, tex_base.y, tex_base.w, tex_base.h, primary_color,
+                secondary_color, 0);
+
+    // The pedal button is an alpha cutout. Draw a surface behind it if pressed
+    if (state->buttons & CONTROLLER_BUTTON_A) {
+        glBlendFunc(GL_ONE_MINUS_DST_ALPHA, GL_ONE);
+        RenderDecal(g_decal_shader, frame_x + pedal.x, frame_y + pedal.y,
+                    pedal.w, pedal.h, 0, 0, 1, 1, 0, 0, primary_color + 0xff);
+    }
+
+    for (const auto &string : strings) {
+        // Render extracted string length
+        float z = state->axis[string.axis_z] / 32767.0f;
+        glBlendFunc(GL_ONE, GL_ZERO);
+        RenderDecal(g_decal_shader, frame_x + string.meter.x,
+                    frame_y + string.meter.y, string.meter.w,
+                    string.meter.h * z, 0, 0, 1, 1, 0, 0, primary_color + 0xff);
+
+        // Render string position, keeping it inside of the circular guide
+        float x = state->axis[string.axis_x] / 32768.0f;
+        float y = state->axis[string.axis_y] / 32768.0f;
+        float scale = string_travel / fmaxf(1.0f, hypotf(x, y));
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        RenderDecal(g_decal_shader,
+                    frame_x + string.center.x + x * scale -
+                        tex_string_head.w / 2,
+                    frame_y + string.center.y + y * scale -
+                        tex_string_head.h / 2,
+                    tex_string_head.w, tex_string_head.h, tex_string_head.x,
+                    tex_string_head.y, tex_string_head.w, tex_string_head.h,
+                    primary_color, secondary_color, 0);
+    }
+
+    glBindVertexArray(0);
+    glUseProgram(0);
+}
+
 void RenderController(float frame_x, float frame_y, uint32_t primary_color,
                       uint32_t secondary_color, ControllerState *state)
 {
@@ -802,6 +877,8 @@ void RenderController(float frame_x, float frame_y, uint32_t primary_color,
     else if (strcmp(bound_drivers[state->bound], DRIVER_DUKE) == 0)
         RenderDukeController(frame_x, frame_y, primary_color, secondary_color,
                              state);
+    else if (strcmp(bound_drivers[state->bound], DRIVER_GAMETRAK) == 0)
+        RenderGametrak(frame_x, frame_y, primary_color, secondary_color, state);
 }
 
 void RenderControllerPort(float frame_x, float frame_y, int i,
